@@ -1,0 +1,83 @@
+name: JDK dex probe
+
+# Temporary diagnostic for issue #188. Publishes nothing and signs nothing:
+# without the release secrets assembleRelease falls back to the debug keystore,
+# so no distributable artifact can come out of this workflow. Delete it once
+# the question is answered.
+#
+# It checks out the v1.9.4-community tag and builds it under three different
+# JDK 21 builds, printing the universal APK's classes.dex hash for each.
+# Known values for that same source:
+#   6274b01b...db61  our published 1.9.3 and 1.9.4 (GitHub temurin)
+#   45075dcf...f96f  F-Droid's rebuild, and local Arch openjdk 21.0.13.1+2
+# Whichever arm prints 45075dcf is the JDK the release workflow must use.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: temurin-21
+            flavour: temurin
+          - label: zulu-21
+            flavour: zulu
+          - label: ubuntu-apt-openjdk-21
+            flavour: apt
+
+    steps:
+      - name: Checkout the 1.9.4 tag
+        uses: actions/checkout@v7
+        with:
+          ref: v1.9.4-community
+
+      - name: Set up JDK via setup-java
+        if: matrix.flavour != 'apt'
+        uses: actions/setup-java@v6
+        with:
+          distribution: ${{ matrix.flavour }}
+          java-version: 21
+
+      - name: Set up Ubuntu's apt openjdk-21
+        if: matrix.flavour == 'apt'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y openjdk-21-jdk
+          H=/usr/lib/jvm/java-21-openjdk-amd64
+          test -x "$H/bin/javac"
+          echo "JAVA_HOME=$H" >> "$GITHUB_ENV"
+          echo "$H/bin" >> "$GITHUB_PATH"
+
+      - name: Record the exact JDK build
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME"
+          "$JAVA_HOME/bin/java" -version
+          "$JAVA_HOME/bin/javac" -version
+
+      - name: Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Assemble release
+        run: ./gradlew clean assembleRelease --no-build-cache --stacktrace
+
+      - name: Hash classes.dex
+        run: |
+          set -euo pipefail
+          A=app/build/outputs/apk/release/app-universal-release.apk
+          echo "::group::result"
+          echo "arm:      ${{ matrix.label }}"
+          echo -n "dex:      "
+          unzip -p "$A" classes.dex | sha256sum | cut -d' ' -f1
+          echo "fdroid:   45075dcfc98f3312e1e7e8673b85a6461c54359fc160903e81d3ebc4259bf96f"
+          echo "ours:     6274b01b151a741062d991a10aef309c1f1ac3cb13d7189e6a9c5801a5c0db61"
+          echo "::endgroup::"
