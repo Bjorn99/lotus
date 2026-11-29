@@ -13,6 +13,12 @@ name: JDK dex probe
 # Whichever arm prints 45075dcf is the JDK the release workflow must use.
 
 on:
+  # Must fire on push: a workflow_dispatch workflow has to exist on the default
+  # branch before it can be dispatched by name, and this one is deliberately
+  # never going to master.
+  push:
+    branches:
+      - ci/jdk-dex-probe
   workflow_dispatch:
 
 permissions:
