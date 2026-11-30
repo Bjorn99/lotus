@@ -48,10 +48,15 @@ jobs:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
 
+      # Both fields are load-bearing for F-Droid's reproducible build, which
+      # compares its own rebuild to the APK this workflow publishes.
+      # Temurin is NOT usable here: at the identical version 21.0.13.1+2 it
+      # emits a different classes.dex from zulu and from Debian/Ubuntu openjdk,
+      # which is what broke 1.9.3 and 1.9.4 (#188). Measured, not guessed.
       - name: Set up JDK 21
         uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: 21
 
       - name: Set up Gradle

@@ -25,6 +25,38 @@ git pull origin master
 git status          # should show "nothing to commit, working tree clean"
 ```
 
+### The JDK in release.yml is load-bearing — both fields
+
+`.github/workflows/release.yml` pins `distribution: zulu` and `java-version: 21`. Neither is a
+preference. F-Droid rebuilds every release from source on its own buildserver and publishes our
+signed APK only when its rebuild matches ours byte for byte, so the JDK that builds the release has
+to produce the same `classes.dex` theirs does.
+
+**The distribution matters more than the version.** Measured on `ubuntu-latest`, same commit, same
+command, only the JDK varying:
+
+| JDK, as `java -version` reports it | `classes.dex` |
+|---|---|
+| `21.0.13.1+2-1-26.04.1-Ubuntu` (apt `openjdk-21-jdk`) | matches F-Droid |
+| `Zulu21.54+201-CA (build 21.0.13.1+2-LTS)` | matches F-Droid |
+| `Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)` | **does not match** |
+
+All three report the identical version. **Do not use `distribution: temurin` here** — it is
+`actions/setup-java`'s most common default, and it is what broke publication for 1.9.3 and 1.9.4
+([#188]). Why it differs is not known; that it does is measured.
+
+`ci.yml`, `codeql.yml` and `nightly.yml` stay on temurin 17 on purpose — they do not build the APK
+F-Droid compares against. Two separate constraints apply, so do not "fix" the inconsistency:
+
+- `release.yml` must produce F-Droid's `classes.dex`, currently zulu 21
+- the other three are capped at JVM target **22** by detekt 1.23.8's bundled compiler, which is why
+  Renovate's JDK 25 PR (#174) was closed
+
+Renovate manages the `java-version` field and has proposed moving all four workflows at once, so
+`renovate.json` disables `java-jdk` updates for `release.yml` specifically.
+
+[#188]: https://github.com/Bjorn99/lotus/issues/188
+
 ## Step 1: bump the version
 
 Edit `app/build.gradle.kts`. Two numbers need to change:
@@ -142,6 +174,33 @@ The workflow:
 
 You can watch the progress at:
 `https://github.com/Bjorn99/lotus/actions`
+
+### Step 4b: confirm the release will reproduce, before F-Droid tells you
+
+F-Droid's rebuild is otherwise the only thing that detects a reproducibility break, and it arrives
+as a bug report days later. Build the tag yourself on a JDK known to match, and compare the dex to
+the **published** APK:
+
+```bash
+V=1.9.5-community
+git worktree add -f --detach /tmp/verify-$V "v$V"
+cd /tmp/verify-$V
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk ./gradlew clean assembleRelease --no-build-cache
+unzip -p app/build/outputs/apk/release/app-universal-release.apk classes.dex | sha256sum
+
+cd -
+curl -sL -o "/tmp/pub-$V.apk" \
+  "https://github.com/Bjorn99/lotus/releases/download/v$V/lotus-$V-universal-release.apk"
+unzip -p "/tmp/pub-$V.apk" classes.dex | sha256sum
+```
+
+Equal hashes mean the release was built on a JDK equivalent to F-Droid's, whatever the source
+contains. **Use this rather than a table of recorded hashes** — a recorded value only works for a
+release that changes no source, which is useless for a normal release.
+
+The app reads its version from `PackageManager` and declares no `BuildConfig`, so the version
+string never enters `classes.dex`. That is why a release changing nothing but the version bump
+produces the same dex as the one before it, and why comparing across versions is valid at all.
 
 ## Step 5: F-Droid picks it up — nothing to do
 

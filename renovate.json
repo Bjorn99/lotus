@@ -107,6 +107,19 @@
         "dependencies",
         "major-update"
       ]
+    },
+    {
+      "description": "Do not let the JDK move in release.yml. F-Droid rebuilds each release from source and publishes our signed APK only on a byte-for-byte match, so the JDK that workflow uses has to produce the same classes.dex their buildserver does. The distribution matters more than the version: at the identical version 21.0.13.1+2, temurin emits different dex from zulu and from Debian/Ubuntu openjdk, which broke 1.9.3 and 1.9.4 (issue #188). Renovate does not manage the distribution field, but it does manage java-version — it proposed java-jdk 25 for all four workflows in PR #174 — so that is blocked here. depName confirmed from PR #174's own table. The other three workflows do not build the compared APK and are left alone.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        ".github/workflows/release.yml"
+      ],
+      "matchDepNames": [
+        "java-jdk"
+      ],
+      "enabled": false
     }
   ],
   "vulnerabilityAlerts": {
