@@ -2,4 +2,4 @@ Lotus 1.9.4
 
 No changes to the app itself.
 
-An attempt to fix F-Droid's reproducible build that did not work — the Java version was not the deciding factor. See 1.9.5.
+An attempt to fix F-Droid's reproducible build that did not work: it moved to Java 21 but stayed on Temurin, and the distribution turned out to be what mattered. See 1.9.5.

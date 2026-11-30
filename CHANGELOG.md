@@ -6,23 +6,15 @@ Each release page is built from the matching section below, so the wording is ai
 
 ## 1.9.5
 
-Fixes the build mismatch that had stopped F-Droid publishing updates since 1.9.3.
+Fixes the build mismatch that had stopped F-Droid publishing updates since 1.9.3. Releases now build on Zulu instead of Temurin, which at the identical Java version produced different output from F-Droid's own build. ([#188](https://github.com/Bjorn99/lotus/issues/188))
 
-### Under the hood
-
-- **F-Droid's reproducible build.** F-Droid rebuilds every release from source and publishes it only when the result matches the APK here byte for byte, and that check had been failing since 1.9.3 — which is why F-Droid users stayed on 1.9.2. The cause was the Java *distribution* used to build releases, not its version: Temurin, the usual default on GitHub's build machines, produces different optimiser output from other builds of the identical Java version, including the one F-Droid's buildserver runs. Releases now build on Zulu, which was measured to produce exactly what F-Droid's own rebuild produces. ([#188](https://github.com/Bjorn99/lotus/issues/188))
-
-No changes to the app itself in this release.
+No changes to the app itself.
 
 ## 1.9.4
 
-No changes to the app. An attempt to fix F-Droid's reproducible build that did not work — see 1.9.5.
+No changes to the app. An attempt to fix F-Droid's reproducible build that did not work: it moved to Java 21 but stayed on Temurin, and the distribution turned out to be what mattered. Fixed in 1.9.5. ([#188](https://github.com/Bjorn99/lotus/issues/188))
 
-### Under the hood
-
-- **Attempted fix for F-Droid's reproducible build — unsuccessful.** This release moved the build from Java 17 to Java 21 to match F-Droid's buildserver, but the resulting APK came out byte-identical to 1.9.3's, so the comparison still failed. The Java version was never the deciding factor; the distribution was. Fixed properly in 1.9.5. ([#188](https://github.com/Bjorn99/lotus/issues/188))
-
-If you install from GitHub rather than F-Droid, 1.9.4 and 1.9.5 are both functionally identical to 1.9.3 and there is no reason to update.
+If you install from GitHub rather than F-Droid, 1.9.4 and 1.9.5 are both functionally identical to 1.9.3.
 
 ## 1.9.3
 

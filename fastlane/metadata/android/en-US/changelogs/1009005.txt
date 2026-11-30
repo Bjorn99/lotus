@@ -2,4 +2,4 @@ Lotus 1.9.5
 
 No changes to the app itself.
 
-F-Droid rebuilds every release from source and publishes it only when the result matches the official APK exactly. That check had been failing since 1.9.3, which is why F-Droid stayed on 1.9.2. The cause was the Java distribution used to build releases, not its version. It now matches what F-Droid uses, so updates should flow again.
+F-Droid rebuilds every release from source and publishes it only when the result matches the official APK exactly. That check had been failing since 1.9.3, so F-Droid stayed on 1.9.2. Releases now build on Zulu instead of Temurin, which at the identical Java version produced different output from F-Droid's build.
