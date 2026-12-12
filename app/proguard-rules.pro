@@ -86,3 +86,7 @@
     public static *** d(...);
     public static *** i(...);
 }
+
+-keep class kotlinx.coroutines.flow.FlowKt__LimitKt {
+    *** *emitAbort*(...);
+}
