@@ -25,32 +25,41 @@ git pull origin master
 git status          # should show "nothing to commit, working tree clean"
 ```
 
-### The JDK in release.yml is load-bearing — both fields
+### Why releases keep failing F-Droid's reproducible build (#188)
 
-`.github/workflows/release.yml` pins `distribution: zulu` and `java-version: 21`. Neither is a
-preference. F-Droid rebuilds every release from source on its own buildserver and publishes our
-signed APK only when its rebuild matches ours byte for byte, so the JDK that builds the release has
-to produce the same `classes.dex` theirs does.
+F-Droid rebuilds every release from source on its own buildserver and publishes our signed APK only
+when its rebuild matches ours byte for byte. Three releases have failed that check: 1.9.3, 1.9.4
+and 1.9.5.
 
-**The distribution matters more than the version.** Measured on `ubuntu-latest`, same commit, same
-command, only the JDK varying:
+**The cause is one R8 optimisation, and it is bistable.** The whole mismatch is two bytes in
+`classes.dex` — the fourth parameter of
+`kotlinx.coroutines.flow.FlowKt__LimitKt.emitAbort$FlowKt__LimitKt(FlowCollector, Object, Object,
+Continuation)`, which R8 full mode either strengthens to
+`kotlin.coroutines.jvm.internal.ContinuationImpl` or leaves as `kotlin.coroutines.Continuation`.
+Everything else that differs is downstream of that: the dex adler32 and SHA-1, and R8's
+`pg-map-id`, which together make the file hash differ wildly for a two-byte change.
 
-| JDK, as `java -version` reports it | `classes.dex` |
-|---|---|
-| `21.0.13.1+2-1-26.04.1-Ubuntu` (apt `openjdk-21-jdk`) | matches F-Droid |
-| `Zulu21.54+201-CA (build 21.0.13.1+2-LTS)` | matches F-Droid |
-| `Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)` | **does not match** |
+**The JDK is not the determinant, and two earlier diagnoses here were wrong because they said it
+was.** First "JDK 17 vs 21", killed when 1.9.4 shipped on Java 21 and produced 1.9.3's dex exactly.
+Then "Temurin specifically", killed on 2026-12-10 when F-Droid's own buildserver rebuilt 1.9.5 on
+the same Debian `openjdk-21-jdk-headless 21.0.13.1+2-1~deb13u1` and the same R8 9.5.29 as its
+22 November run and produced the **other** variant. Their machine flipped sides with nothing
+changed. A single build per environment cannot tell "the environment decides" from "the output is a
+coin flip", and it was a coin flip.
 
-All three report the identical version. **Do not use `distribution: temurin` here** — it is
-`actions/setup-java`'s most common default, and it is what broke publication for 1.9.3 and 1.9.4
-([#188]). Why it differs is not known; that it does is measured.
+What follows from that:
 
-`ci.yml`, `codeql.yml` and `nightly.yml` stay on temurin 17 on purpose — they do not build the APK
-F-Droid compares against. Two separate constraints apply, so do not "fix" the inconsistency:
-
-- `release.yml` must produce F-Droid's `classes.dex`, currently zulu 21
-- the other three are capped at JVM target **22** by detekt 1.23.8's bundled compiler, which is why
-  Renovate's JDK 25 PR (#174) was closed
+- **Do not diagnose this from one build per environment.** Build the same commit twice in the same
+  environment before claiming any environment causes anything.
+- `release.yml` stays on `distribution: zulu` / `java-version: 21`. That is not a fix and must not
+  be described as one. The JDK is unproven either way, so leave it alone unless there is a reason.
+- `ci.yml`, `codeql.yml` and `nightly.yml` stay on temurin 17 on purpose. They do not build the APK
+  F-Droid compares against, and they are capped at JVM target **22** by detekt 1.23.8's bundled
+  compiler, which is why Renovate's JDK 25 PR (#174) was closed.
+- The mitigation is a keep rule on that method in `app/proguard-rules.pro`, supplied by linsui on
+  [#188]. Keeping the method stops R8 optimising it, which removes the instability. **Do not delete
+  that rule** — it carries no comment of its own by project convention, and this section is its
+  only explanation.
 
 Renovate manages the `java-version` field and has proposed moving all four workflows at once, so
 `renovate.json` disables `java-jdk` updates for `release.yml` specifically.
