@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dn0ne.player.R
 import com.dn0ne.player.SleepTimer
@@ -58,7 +59,10 @@ fun SleepTimerBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Timer,
@@ -72,7 +76,9 @@ fun SleepTimerBottomSheet(
                                 " ($minutesLeft " +
                                 context.resources.getString(R.string.short_minutes) +
                                 ")",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -86,7 +92,8 @@ fun SleepTimerBottomSheet(
                     Text(
                         text = if (isRunning) {
                             context.resources.getString(R.string.stop_timer)
-                        } else context.resources.getString(R.string.start_timer)
+                        } else context.resources.getString(R.string.start_timer),
+                        maxLines = 1
                     )
                 }
             }
@@ -133,7 +140,10 @@ fun SleepTimerBottomSheet(
             ) {
                 Text(
                     text = context.resources.getString(R.string.finish_current_track),
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 )
 
                 Switch(
