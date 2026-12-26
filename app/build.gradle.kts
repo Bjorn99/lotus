@@ -40,8 +40,8 @@ android {
         applicationId = "com.dn0ne.lotus.community"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1_009_005
-        versionName = "1.9.5-community"
+        versionCode = 1_009_006
+        versionName = "1.9.6-community"
 
         if (splitApks) {
             splits {

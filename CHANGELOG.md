@@ -4,6 +4,29 @@ All notable changes to Lotus (community fork) are recorded here, newest first. F
 
 Each release page is built from the matching section below, so the wording is aimed at the end user.
 
+## 1.9.6
+
+You can now set Lotus to its own language, separate from the rest of your phone. Persian is complete, Estonian joins the app, and the sleep timer's Start button no longer breaks apart in translation.
+
+### Added
+
+- **Set Lotus to its own language, separate from your phone.** On Android 13 and newer, Lotus now appears in Android's own language settings, at Settings → Apps → Lotus → Language, listing the nine languages it ships. Pick one there and Lotus uses it while the rest of your phone stays as it is. Android 12 and older have no such setting, so Lotus follows the system language there as before.
+
+### Fixed
+
+- **The sleep timer's Start button broke apart in languages whose heading is longer than English's.** In Spanish, "Temporizador de apagado" took the full width of the sheet and left the button roughly one character wide, so "Iniciar" stacked up vertically. The heading now gives way to the button and wraps to a second line instead. Reported by Deltxyz. ([#202](https://github.com/Bjorn99/lotus/issues/202))
+
+### Languages
+
+Untranslated strings fall back to English one by one, so nothing ever appears blank.
+
+- **Persian** is now complete — all 371 strings, up from 36 when it started in 1.9.3, by MohammadHasan Abedi. Right-to-left layout has been supported all along, so the app now reads in Persian throughout.
+- **Estonian** is new, 108 of 371 strings so far, by Priit Jõerüüt.
+
+### F-Droid
+
+F-Droid rebuilds every release from source and publishes it only when the result matches the official APK exactly. That check has been failing since 1.9.3, so F-Droid still offers 1.9.2. The cause is neither of the two things 1.9.4 and 1.9.5 blamed: it is one R8 optimisation that gets applied on some builds and not others, on the same machine with the same toolchain. This release pins the single method involved so that optimisation cannot vary. Whether it is enough will only be known when F-Droid rebuilds this release, so we are not calling it fixed. ([#188](https://github.com/Bjorn99/lotus/issues/188))
+
 ## 1.9.5
 
 Fixes the build mismatch that had stopped F-Droid publishing updates since 1.9.3. Releases now build on Zulu instead of Temurin, which at the identical Java version produced different output from F-Droid's own build. ([#188](https://github.com/Bjorn99/lotus/issues/188))

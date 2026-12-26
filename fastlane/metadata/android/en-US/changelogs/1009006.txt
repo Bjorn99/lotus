@@ -1,0 +1,7 @@
+Lotus 1.9.6
+
+New: on Android 13 and newer you can set Lotus to its own language, separate from the rest of your phone, under Settings → Apps → Lotus → Language.
+
+Fixed: in languages whose heading is longer than English's, such as Spanish, the sleep timer's Start button was squeezed to about one character wide and its label stacked up vertically.
+
+Persian is now fully translated, by MohammadHasan Abedi. Estonian has started, by Priit Jõerüüt.
