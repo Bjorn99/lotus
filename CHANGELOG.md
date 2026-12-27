@@ -29,13 +29,13 @@ F-Droid rebuilds every release from source and publishes it only when the result
 
 ## 1.9.5
 
-Fixes the build mismatch that had stopped F-Droid publishing updates since 1.9.3. Releases now build on Zulu instead of Temurin, which at the identical Java version produced different output from F-Droid's own build. ([#188](https://github.com/Bjorn99/lotus/issues/188))
-
 No changes to the app itself.
+
+An attempt to fix F-Droid's reproducible build that did not work. It moved releases from Temurin to Zulu, on the theory that the Java distribution was what differed from F-Droid's build. That theory was wrong: the same toolchain has since produced both results on one machine with nothing changed, on F-Droid's side and on ours. The actual cause is a single R8 optimisation applied on some builds and not others, which 1.9.6 pins. ([#188](https://github.com/Bjorn99/lotus/issues/188))
 
 ## 1.9.4
 
-No changes to the app. An attempt to fix F-Droid's reproducible build that did not work: it moved to Java 21 but stayed on Temurin, and the distribution turned out to be what mattered. Fixed in 1.9.5. ([#188](https://github.com/Bjorn99/lotus/issues/188))
+No changes to the app. An attempt to fix F-Droid's reproducible build that did not work: it moved releases to Java 21. Neither that change nor the one in 1.9.5 addressed the real cause, which is described under 1.9.6. ([#188](https://github.com/Bjorn99/lotus/issues/188))
 
 If you install from GitHub rather than F-Droid, 1.9.4 and 1.9.5 are both functionally identical to 1.9.3.
 
