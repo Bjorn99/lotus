@@ -46,8 +46,8 @@
     <string name="smart_recently_added">Ajoutés récemment</string>
     <string name="smart_random_mix">Sélection aléatoire</string>
     <string name="smart_loved">Mes morceaux préférés</string>
-    <string name="love_track">Amour</string>
-    <string name="unlove_track">Désamour</string>
+    <string name="love_track">J\'aime</string>
+    <string name="unlove_track">Arrêter d\'aimer</string>
     <string name="backup">Sauvegarde</string>
     <string name="backup_supporting_text">Enregistrez vos playlists et vos morceaux préférés dans un fichier que vous gérez vous-même. Vous pourrez les retrouver plus tard.</string>
     <string name="backup_export">Enregistrer la sauvegarde</string>
